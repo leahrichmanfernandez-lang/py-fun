@@ -33,7 +33,9 @@ class Recursion:
         4. Combine the result for the sub-problem with the first number `n1`: `return n1 + sum(r)`.
         """
         # your code
-        return 0
+        if len(_numbers) == 0:
+            return 0
+        return _numbers[0] + self.sum(_numbers[1:])
 
 
     def fib(self, _n) -> int:
@@ -43,7 +45,10 @@ class Recursion:
         - output: 21
         """
         # your code
-        return 0
+        if _n <= 1:
+            return _n
+        return self.fib(_n - 1) + self.fib(_n - 2)
+
 
 
     def fib_memo(self, _n, memo=None) -> int:
@@ -53,7 +58,11 @@ class Recursion:
         - output: 21
         """
         # your code
-        return 0
+        if memo is None:
+            memo = {0: 0, 1: 1}
+        if _n not in memo:
+            memo[_n] = self.fib_memo(_n - 1, memo) + self.fib_memo(_n - 2, memo)
+        return memo[_n]
 
 
     def fib_gen(self, _n):
@@ -66,7 +75,9 @@ class Recursion:
         .. code-block::  [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987])
         """
         # your code
-        yield ([], [])
+        indices = list(range(_n + 1))
+        values = [self.fib(i) for i in indices]
+        yield (indices, values)
 
 
     def perm(self, _numbers) -> list:
@@ -76,7 +87,15 @@ class Recursion:
         - output: [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
         """
         # your code
-        return []
+        if len(_numbers) == 0:
+            return [[]]
+        result = []
+        for i in range(len(_numbers)):
+            current = _numbers[i]
+            remaining = _numbers[:i] + _numbers[i+1:]
+            for p in self.perm(remaining):
+                result.append([current] + p)
+        return result
 
 
     def pset(self, _numbers) -> list:
@@ -86,7 +105,11 @@ class Recursion:
         - output: powerset, [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]
         """
         # your code
-        return []
+        if len(_numbers) == 0:
+            return [[]]
+        rest_pset = self.pset(_numbers[1:])
+        with_first = [[_numbers[0]] + subset for subset in rest_pset]
+        return rest_pset + with_first
 
 
     def find(self, _numbers, match_func) -> list:
