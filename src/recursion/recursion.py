@@ -117,15 +117,23 @@ class Recursion:
         Return list of elements n for which match_func(n) evaluates True.
         """
         # your code
-        return []
-
+        if not _numbers:
+            return []
+        head = [_numbers[0]] if match_func(_numbers[0]) else []
+        return head + self.find(_numbers[1:], match_func)
 
     def find_adjacent(self, pair, _numbers, _i=0) -> list:
         """
         Return list of indexes of adjacent numbers in _numbers.
         """
         # your code
-        return []
+        def helper(idx):
+            if idx + 1 >= len(_numbers):
+                return []
+            match = [idx] if _numbers[idx] == pair[0] and _numbers[idx + 1] == pair[1] else []
+            return match + helper(idx + 1)
+
+        return helper(0)
 
 
     def find_pairs(self, n, _numbers) -> list:
@@ -134,7 +142,20 @@ class Recursion:
         any pair, any order, no duplicates.
         """
         # your code
-        return []
+        def helper(nums, seen, found):
+            if not nums:
+                return found
+            curr = nums[0]
+            target = n - curr
+            if target in seen:
+                p = sorted([target, curr])
+                if p not in found:
+                    found.append(p)
+            seen.add(curr)
+            return helper(nums[1:], seen, found)
+
+        res = helper(_numbers, set(), [])
+        return sorted(res, key=lambda p: (p[0], p[1]))
 
 
     def find_all_sums(self, n, _numbers) -> list:
@@ -143,4 +164,35 @@ class Recursion:
         (any pair, any order, no duplicates).
         """
         # your code
-        return []
+        if n <= 0 or not _numbers:
+            return []
+
+        nums = sorted(_numbers, reverse=True)
+        total_len = len(nums)
+        suffix_sums = [0] * (total_len + 1)
+        for i in range(total_len - 1, -1, -1):
+            suffix_sums[i] = suffix_sums[i + 1] + nums[i]
+
+        res = []
+        seen = set()
+
+        def backtrack(idx, target, path):
+            if target == 0:
+                sol = sorted(path)
+                key = tuple(sol)
+                if key not in seen:
+                    seen.add(key)
+                    res.append(sol)
+                return
+            if idx >= total_len or target < 0 or suffix_sums[idx] < target:
+                return
+
+            if nums[idx] <= target:
+                path.append(nums[idx])
+                backtrack(idx + 1, target - nums[idx], path)
+                path.pop()
+
+            backtrack(idx + 1, target, path)
+
+        backtrack(0, n, [])
+        return sorted(res, key=lambda s: (len(s), s[0] if s else 0))
