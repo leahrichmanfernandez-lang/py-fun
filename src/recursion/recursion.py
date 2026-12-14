@@ -168,31 +168,32 @@ class Recursion:
             return []
 
         nums = sorted(_numbers, reverse=True)
-        total_len = len(nums)
-        suffix_sums = [0] * (total_len + 1)
-        for i in range(total_len - 1, -1, -1):
+        suffix_sums = [0] * (len(nums) + 1)
+        for i in range(len(nums) - 1, -1, -1):
             suffix_sums[i] = suffix_sums[i + 1] + nums[i]
 
-        res = []
+        results = []
         seen = set()
 
-        def backtrack(idx, target, path):
+        def backtrack(index, target, path):
             if target == 0:
                 sol = sorted(path)
                 key = tuple(sol)
                 if key not in seen:
                     seen.add(key)
-                    res.append(sol)
+                    results.append(sol)
                 return
-            if idx >= total_len or target < 0 or suffix_sums[idx] < target:
-                return
+            if index >= len(nums) or target < 0 or suffix_sums[index] < target:
+                return  # stop further exploring the search-tree
 
-            if nums[idx] <= target:
-                path.append(nums[idx])
-                backtrack(idx + 1, target - nums[idx], path)
+            # include current number
+            if nums[index] <= target:
+                path.append(nums[index])
+                backtrack(index + 1, target - nums[index], path)
                 path.pop()
 
-            backtrack(idx + 1, target, path)
+            # skip current number
+            backtrack(index + 1, target, path)
 
         backtrack(0, n, [])
-        return sorted(res, key=lambda s: (len(s), s[0] if s else 0))
+        return sorted(results, key=lambda s: (len(s), s[0]))
